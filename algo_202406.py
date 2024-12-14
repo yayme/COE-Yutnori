@@ -1,6 +1,5 @@
 import numpy as np
 import yut.engine
-import example_player
 
 distance_to_goal = np.zeros( yut.rule.FINISHED+1 )
 outcomes, probs = yut.rule.enumerate_all_cast_outcomes(depth=5)

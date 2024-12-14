@@ -2,6 +2,9 @@ import numpy as np
 import scipy.stats
 import yut.engine
 import example_player
+from CoE202_final.final.sandbox1 import distance_to_goal
+import random
+
 distance_to_goal = np.zeros( yut.rule.FINISHED+1 )
 outcomes, probs = yut.rule.enumerate_all_cast_outcomes(depth=5)
 proba=yut.rule._prob_yutscores
@@ -15,6 +18,8 @@ for _ in range(10):
             weighted_sum += ( 1 + distance_to_goal[pos] ) * prob
         distance_to_goal[s] = weighted_sum
 
+def distance(pos):
+    return (30-pos)
 def evaluate_score( my_positions, enemy_positions, throw_again ):
     my_duplicates = [ sum(np == p for np in my_positions) for p in my_positions ]
     enemy_duplicates = [ sum(np == p for np in enemy_positions) for p in enemy_positions ]
@@ -42,26 +47,50 @@ class ExamplePlayer(yut.engine.Player):
         turn, my_positions, enemy_positions, available_yutscores = state
 
         scores = []
+        cnt=0
+        for my in my_positions:
+            if my==30:
+                cnt+=1
+        unborn_opp=0
+        for opp in enemy_positions:
+            if opp==0:
+                unborn_opp+=1
 
         for mi, mp in enumerate(my_positions):
             if mp == yut.rule.FINISHED:
+
                 continue
+
+
             for ys in available_yutscores:
                 for shortcut in [True, False]:
                     legal_move, next_my_positions, next_enemy_positions, num_mals_caught = yut.rule.make_move( my_positions, enemy_positions, mi, ys, shortcut )
                     if legal_move:
                         extra=0
+                        ds=distance_to_goal[mp]
+                        if mp==0 and turn<=6:
+                            ds=-ds
+                        extra+=ds/30
                         if shortcut:
-                            extra+=100
+                            extra+=0
                         #     always take shortcuts
                         if num_mals_caught>0:
+                            extra+=num_mals_caught
+                        if next_my_positions[mi]==30:
+                            if cnt==3:
+                                extra+=1000
                             extra+=1
-                        if distance_to_goal[mi]<=ys:
-                            extra+=100
+
                         scores.append( (extra+evaluate_score(next_my_positions, next_enemy_positions, num_mals_caught>0), mi, ys, shortcut ) )
         scores.sort(reverse=True)
+        lim=0
+        rn=0
+        # while lim<len(scores) and scores[0][0]-scores[lim][0]<=1:
+        #     lim+=1
+        # lim=min(lim,2)
+        # rn=random.randint(0,lim-1)
 
-        return scores[0][1], scores[0][2], scores[0][3], ""
+        return scores[rn][1], scores[rn][2], scores[rn][3], ""
 
 
 if __name__ == "__main__":
@@ -70,7 +99,7 @@ if __name__ == "__main__":
     engine = yut.engine.GameEngine()
     won=0
     for s in range(100):
-        winner = engine.play( p, opp, seed=s+7000 )
+        winner = engine.play( p, opp, seed=s+1000)
         if winner == 0:
             won+=1
             print( "Player 1 won!" )

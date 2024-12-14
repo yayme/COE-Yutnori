@@ -1,8 +1,6 @@
 import numpy as np
-import scipy.stats
 import yut.engine
 import example_player
-import random
 
 distance_to_goal = np.zeros( yut.rule.FINISHED+1 )
 outcomes, probs = yut.rule.enumerate_all_cast_outcomes(depth=5)
@@ -89,7 +87,7 @@ class MyAlgo(yut.engine.Player):
                         if next_my_positions[mi]==30:
                             
                             if cnt==3:
-                                extra+=100
+                                extra+=200
                             extra+=1
 
                         scores.append( (-ys/100+extra+evaluate_score(next_my_positions, next_enemy_positions, num_mals_caught>0), mi, ys, shortcut ) )
@@ -107,17 +105,17 @@ class MyAlgo(yut.engine.Player):
         return scores[rn][1], scores[rn][2], scores[rn][3], ""
 
 
-if __name__ == "__main__":
-    p = MyAlgo()
-    opp=example_player.ExamplePlayer()
-    engine = yut.engine.GameEngine()
-    won=0
-    for s in range(100):
-        winner = engine.play(p, opp, seed=s)
-        if winner == 0:
-            won+=1
-            print( "Player 1 won!" )
-        else:
-            print( "Player 2 won!" )
-    print(f"{won}%")
+# if __name__ == "__main__":
+#     p = MyAlgo()
+#     opp=example_player.ExamplePlayer()
+#     engine = yut.engine.GameEngine()
+#     won=0
+#     for s in range(100):
+#         winner = engine.play(p, opp, seed=s)
+#         if winner == 0:
+#             won+=1
+#             print( "Player 1 won!" )
+#         else:
+#             print( "Player 2 won!" )
+#     print(f"{won}%")
 

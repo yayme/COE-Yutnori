@@ -42,7 +42,7 @@ def Danger(my_positions, enemy_positions, throw_again):
 
 class MyAlgo(yut.engine.Player):
     def name(self):
-        return "MyAlgo"
+        return "MyAlgo_202406"
 
     def action(self, state):
         turn, my_positions, enemy_positions, available_yutscores = state

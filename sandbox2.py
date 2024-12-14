@@ -2,7 +2,6 @@ import numpy as np
 import scipy.stats
 import yut.engine
 import example_player
-from CoE202_final.final.sandbox1 import distance_to_goal
 import random
 
 distance_to_goal = np.zeros( yut.rule.FINISHED+1 )
@@ -40,10 +39,6 @@ def Danger(my_positions, enemy_positions, throw_again):
         if abs(i-j)>5:
             continue
         result+=(j-i)*proba[abs(i-j)-1]
-
-
-
-
 
     return result
 
@@ -92,11 +87,12 @@ class MyAlgo(yut.engine.Player):
                             if cnt_opp==3:
                                 extra+=100
                         if next_my_positions[mi]==30:
+                            
                             if cnt==3:
                                 extra+=100
                             extra+=1
 
-                        scores.append( (extra+evaluate_score(next_my_positions, next_enemy_positions, num_mals_caught>0), mi, ys, shortcut ) )
+                        scores.append( (-ys/100+extra+evaluate_score(next_my_positions, next_enemy_positions, num_mals_caught>0), mi, ys, shortcut ) )
         scores.sort(reverse=True)
         lim=0
         rn=0
@@ -117,7 +113,7 @@ if __name__ == "__main__":
     engine = yut.engine.GameEngine()
     won=0
     for s in range(100):
-        winner = engine.play( opp, p, seed=s+10)
+        winner = engine.play(p, opp, seed=s)
         if winner == 0:
             won+=1
             print( "Player 1 won!" )

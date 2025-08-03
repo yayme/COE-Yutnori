@@ -1,8 +1,8 @@
 import numpy as np
 import scipy.stats
 import yut.engine
+import yut.rule
 import example_player
-from CoE202_final.final.sandbox1 import distance_to_goal
 import random
 
 distance_to_goal = np.zeros( yut.rule.FINISHED+1 )

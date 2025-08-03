@@ -34,7 +34,7 @@ def Danger(my_positions, enemy_positions, throw_again):
 
     return result
 
-maxdepth=3
+maxdepth=1
 class ExamplePlayer(yut.engine.Player):
     def name(self):
         return "Example"

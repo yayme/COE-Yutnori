@@ -20,15 +20,18 @@ for _ in range(10):
 
 def distance(pos):
     return (30-pos)
-def evaluate_score( my_positions, enemy_positions, throw_again ):
+def evaluate_score( my_positions, enemy_positions, throw_again, weights=None ):
+    if weights is None:
+        weights = {'danger_weight': 1.0}
+    
     my_duplicates = [ sum(np == p for np in my_positions) for p in my_positions ]
     enemy_duplicates = [ sum(np == p for np in enemy_positions) for p in enemy_positions ]
     multipliers = [ 1, 1, 0.7, 0.4, 0.3 ]
-    danger=Danger(my_positions,enemy_positions, throw_again)
+    danger = Danger(my_positions, enemy_positions, throw_again) * weights.get('danger_weight', 1.0)
 
     return - sum( distance_to_goal[p] * (multipliers[np] if p != 0 else 1) for p,np in zip(my_positions,my_duplicates) ) \
             + sum( distance_to_goal[p] * (multipliers[np] if p != 0 else 1) for p,np in zip(enemy_positions,enemy_duplicates) ) \
-            + ( +1 if throw_again else 0 )+danger
+            + ( +1 if throw_again else 0 ) + danger
 
 def Danger(my_positions, enemy_positions, throw_again):
     result=0
@@ -40,6 +43,18 @@ def Danger(my_positions, enemy_positions, throw_again):
     return result
 
 class ExamplePlayer(yut.engine.Player):
+    def __init__(self, weights=None):
+        self.weights = weights or {
+            'distance_weight': 1.0,
+            'danger_weight': 1.0,
+            'throw_again_bonus': 1.0,
+            'capture_bonus': 1.0,
+            'finishing_bonus': 1.0,
+            'winning_bonus': 1000.0,
+            'early_game_modifier': 1.0,
+            'shortcut_bonus': 0.0
+        }
+    
     def name(self):
         return "Example"
 
@@ -58,9 +73,7 @@ class ExamplePlayer(yut.engine.Player):
 
         for mi, mp in enumerate(my_positions):
             if mp == yut.rule.FINISHED:
-
                 continue
-
 
             for ys in available_yutscores:
                 for shortcut in [True, False]:
@@ -69,26 +82,27 @@ class ExamplePlayer(yut.engine.Player):
                         extra=0
                         ds=distance_to_goal[mp]
                         if mp==0 and turn<=6:
-                            ds=-ds
+                            ds=-ds * self.weights['early_game_modifier']
                         extra+=ds/30
                         if shortcut:
-                            extra+=0
-                        #     always take shortcuts
+                            extra += self.weights['shortcut_bonus']
                         if num_mals_caught>0:
-                            extra+=num_mals_caught
+                            extra += num_mals_caught * self.weights['capture_bonus']
                         if next_my_positions[mi]==30:
                             if cnt==3:
-                                extra+=1000
-                            extra+=1
+                                extra += self.weights['winning_bonus']
+                            extra += self.weights['finishing_bonus']
 
-                        scores.append( (extra+evaluate_score(next_my_positions, next_enemy_positions, num_mals_caught>0), mi, ys, shortcut ) )
+                        base_score = evaluate_score(next_my_positions, next_enemy_positions, num_mals_caught>0, self.weights)
+                        weighted_score = (
+                            base_score * self.weights['distance_weight'] +
+                            (1 if num_mals_caught>0 else 0) * self.weights['throw_again_bonus']
+                        )
+                        
+                        scores.append( (extra + weighted_score, mi, ys, shortcut ) )
         scores.sort(reverse=True)
         lim=0
         rn=0
-        # while lim<len(scores) and scores[0][0]-scores[lim][0]<=1:
-        #     lim+=1
-        # lim=min(lim,2)
-        # rn=random.randint(0,lim-1)
 
         return scores[rn][1], scores[rn][2], scores[rn][3], ""
 

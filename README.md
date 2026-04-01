@@ -1,4 +1,4 @@
-# Yut AI - CoE202 Final Project
+# Yut AI
 
 A Korean traditional board game (Yut) AI competition project where students implement intelligent players to compete against each other.
 
